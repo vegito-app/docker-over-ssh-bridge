@@ -87,9 +87,7 @@ GIT_HEAD_VERSION ?= $(shell git describe --tags --abbrev=7 --match "v*" 2>/dev/n
 VERSION ?= $(if $(GIT_HEAD_VERSION),$(GIT_HEAD_VERSION),latest)
 export VERSION
 
-VEGITO_DOCKER_BUILDX_BAKE ?= docker buildx bake --progress=plain \
-  -f docker-bake.hcl \
-  -f docker-bake.nodejs.hcl
+VEGITO_DOCKER_BUILDX_BAKE ?= docker buildx bake --progress=plain -f docker-bake.hcl
 export VEGITO_DOCKER_BUILDX_BAKE
 
 include docker.mk
