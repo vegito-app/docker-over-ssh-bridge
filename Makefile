@@ -81,3 +81,28 @@ ensure-vscode-store-volume:
 	@docker volume inspect vscode-store > /dev/null 2>&1 || docker volume create vscode-store
 	@echo "✅ Ensured VSCode store volume exists."
 .PHONY: ensure-vscode-store-volume
+
+# Versioned OCI image builds used by vegito-app/local reusable workflows.
+GIT_HEAD_VERSION ?= $(shell git describe --tags --abbrev=7 --match "v*" 2>/dev/null)
+VERSION ?= $(if $(GIT_HEAD_VERSION),$(GIT_HEAD_VERSION),latest)
+export VERSION
+
+VEGITO_DOCKER_BUILDX_BAKE ?= docker buildx bake --progress=plain -f docker-bake.hcl
+export VEGITO_DOCKER_BUILDX_BAKE
+
+include docker.mk
+
+.PHONY: images-ci
+images-ci: vegito-docker-images-ci
+
+.PHONY: images
+images: vegito-docker-images
+
+.PHONY: docker-login
+docker-login: vegito-docker-login
+
+.PHONY: docker-buildx-setup
+docker-buildx-setup: vegito-docker-buildx-setup
+
+.PHONY: docker-tags-md-ci
+docker-tags-md-ci: vegito-docker-buildx-tags-list-ci-md
