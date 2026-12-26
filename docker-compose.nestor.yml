@@ -1,0 +1,39 @@
+name: nestor-ssh-bridge
+services:
+  server:
+    image: ${NESTOR_BRIDGE_IMAGE:-dbndev/ssh-bridge}
+    user: "0:0" # UID 0 maps to nestor on the rootless daemon.
+    init: true
+    restart: "on-failure:3"
+    working_dir: /workspaces
+    entrypoint: ["/bin/sh", "/opt/nestor-sshd.sh"]
+    ports:
+      - "127.0.0.1:${NESTOR_SSH_PORT:-22022}:22"
+    volumes:
+      - type: bind
+        source: ${NESTOR_SOCKET:?Use sh nestor.sh up}
+        target: /var/run/docker.sock
+        bind: {create_host_path: false}
+      - type: bind
+        source: /workspaces
+        target: /workspaces
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./server/container/nestor-sshd.sh
+        target: /opt/nestor-sshd.sh
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${NESTOR_AUTHORIZED_KEYS:?Specify the agent public key file}
+        target: /run/agent-keys
+        read_only: true
+        bind: {create_host_path: false}
+      - hostkeys:/var/lib/bridge-keys
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 22 && docker -H unix:///var/run/docker.sock info >/dev/null"]
+      interval: 15s
+      timeout: 8s
+      start_period: 10s
+      retries: 3
+volumes:
+  hostkeys:

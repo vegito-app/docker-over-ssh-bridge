@@ -249,3 +249,78 @@ make push REPOSITORY=your_dockerhub_username
 Please ensure that you have proper permissions set for your SSH files/directory.
 
 Enjoy using SSH Bridge!
+
+## AI Nestor — rootless Docker
+
+Run this variant **inside AI Nestor as nestor**. It uses the existing bridge
+image with a dedicated startup script. The standalone Compose file deliberately
+does not inherit the host bridge's KVM device, TCP Docker proxy, credentials,
+external VS Code volume or SSH directory. Use this checkout at
+`/workspaces/docker-ssh-bridge` and keep it available while the service runs.
+Set `NESTOR_BRIDGE_IMAGE` to an image available to the inner daemon if needed.
+
+Give access only to a trusted agent. Container root maps to the unprivileged
+Nestor user on rootless Docker. Socket access grants control of the entire
+inner daemon, including the ability to bind other paths accessible to Nestor.
+A shared /workspaces exposes the underlying lab files and any writable
+container state there. For isolation, give Nestor a separate workspace and
+keep the daemon data directory outside that workspace.
+
+1. Provision the agent's **public** key file in Nestor, outside the shared
+   workspace. Keep the private key on the client.
+2. Run the preflight and deploy from the checked-out branch:
+
+```sh
+cd /workspaces/docker-ssh-bridge
+export NESTOR_AUTHORIZED_KEYS="$HOME/.ssh/nestor-bridge.pub"
+sh nestor.sh check
+sh nestor.sh up
+sh nestor.sh verify
+```
+
+The check runs a disposable container with the same image and no bridge
+mounts. If runc reports a denied proc mount here, inspect the **outer**
+Nestor container and kernel logs on pc-vanves before retrying:
+
+```sh
+docker inspect ai-nestor-nestor-1 --format 'privileged={{.HostConfig.Privileged}} security={{json .HostConfig.SecurityOpt}}'
+docker exec ai-nestor-nestor-1 findmnt -R /proc
+docker logs --tail 100 ai-nestor-nestor-1
+```
+
+This failure precedes the inner entrypoint. Changing sshd or running sleep
+cannot fix it. Check for masked paths, nested mounts under /proc and kernel
+denials. Compare the running outer container to its declared configuration.
+No hardware device is required by default. Review device additions in
+`docker-compose.nestor.yml` and ensure Nestor itself has access first.
+
+SSH listens on Nestor loopback only (default 22022, override with
+`NESTOR_SSH_PORT`). No port on pc-vanves needs to be published.
+For a client with existing SSH access to lab and permission to run Docker
+there, use the following SSH config. Adjust the outer container name and
+identity file. The proxy needs nc inside Nestor.
+
+```sshconfig
+Host nestor-bridge
+    HostName 127.0.0.1
+    HostKeyAlias nestor-bridge
+    Port 22022
+    User root
+    IdentityFile ~/.ssh/nestor-bridge
+    IdentitiesOnly yes
+    ProxyCommand ssh -T lab docker exec -i ai-nestor-nestor-1 nc 127.0.0.1 %p
+```
+
+Compare the fingerprint with the one printed by verify before accepting.
+The agent does not need lab credentials if the operator provides a separate
+restricted forwarding path. Do not give the agent access to the outer daemon.
+
+```sh
+ssh nestor-bridge 'cd /workspaces/docker-ssh-bridge && git status -sb && docker info --format "{{.ID}}"'
+```
+
+Compare the ID with `docker info --format '{{.ID}}'` in Nestor.
+Use `sh nestor.sh logs` for diagnostics and `sh nestor.sh down` to remove
+the bridge. The named host-key volume survives recreation. Recreate the
+service after rotating the authorized key or restarting the rootless daemon
+if its socket inode has changed.
