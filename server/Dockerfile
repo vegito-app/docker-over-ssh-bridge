@@ -22,6 +22,19 @@ FROM ${debian}
 ARG TARGETPLATFORM
 
 USER root
+
+# Only the Node.js Bake variant requests system-wide Node binaries.
+# A non-interactive SSH session does not load the user's NVM shell setup.
+ARG expose_node_bin=false
+RUN set -eu; \
+    if [ "${expose_node_bin}" = "true" ]; then \
+      for bin in node npm npx; do \
+        source_path="$(command -v "$bin")"; \
+        test -n "$source_path" && test -x "$source_path"; \
+        ln -sf "$source_path" "/usr/local/bin/$bin"; \
+      done; \
+      /usr/local/bin/node --version; \
+    fi
 ARG debian_version=trixie
 
 RUN --mount=type=cache,id=vegito-debian-${debian_version}-${TARGETPLATFORM}-apt-cache,target=/var/cache/apt,sharing=locked \
