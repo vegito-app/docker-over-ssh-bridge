@@ -324,3 +324,48 @@ Use `sh nestor.sh logs` for diagnostics and `sh nestor.sh down` to remove
 the bridge. The named host-key volume survives recreation. Recreate the
 service after rotating the authorized key or restarting the rootless daemon
 if its socket inode has changed.
+
+
+## CI releases (DockerSphere / Buildx Bake)
+
+The `main` branch reuses `vegito-app/local` release workflows at `v1.45.0`
+to generate a version, build/push the multi-platform server image, publish
+release metadata, and finalize the GitHub release. The self-hosted runner needs
+the same Docker helpers and registry credentials as the Android and AI Nestor
+projects.
+
+The Bake release group is `vegito-release-ci`. Its server image produces:
+
+- `registry-public.vegito.app/vegito-app/vegito-docker-over-ssh-bridge:server-<VERSION>`
+- `registry-public.vegito.app/vegito-app/vegito-docker-over-ssh-bridge:server-latest`
+
+The base images are pinned to DockerSphere `v0.0.62`:
+`trixie-debian-golang` and `trixie-debian-project-nodejs-docker`.
+Node.js is available via `/usr/local/bin/node` for non-interactive SSH
+sessions (needed by T3 Code device hosts).
+
+Inspect the release graph without building or pushing:
+
+```sh
+VERSION=v0.1.0 docker buildx bake -f docker-bake.hcl --print vegito-release-ci
+make -n images-ci
+```
+
+Build and push using the reusable workflow's Make interface:
+
+```sh
+make docker-login
+make docker-buildx-setup
+VERSION=v0.1.0 make images-ci
+VERSION=v0.1.0 make docker-tags-md-ci
+```
+
+`USE_REGISTRY_CACHE=true` enables registry cache import and export.
+`ENABLE_LOCAL_CACHE=true` enables optional local Buildx cache for an
+existing cache directory; registry cache and image tags are independent.
+
+The historical `make build` still builds the standalone `dbndev/ssh-bridge`
+image locally. This CI does not automatically replace containers already using
+that legacy tag. For a deployed Compose service, explicitly set `IMAGE` to
+the new `:server-<VERSION>` (or `:server-latest`) tag and recreate it after
+validating its SSH and Node.js functionality.
