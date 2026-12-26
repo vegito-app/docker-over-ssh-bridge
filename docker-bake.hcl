@@ -76,9 +76,14 @@ group "vegito-docker-ssh-bridge-server-ci" {
 target "vegito-docker-ssh-bridge-server-base" {
   context    = "${VEGITO_SSH_BRIDGE_DIR}/server"
   dockerfile = "Dockerfile"
+  # Both Dockerfile FROM arguments resolve to named Bake contexts.
   args = {
-    go     = "${VEGITO_DOCKER_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-golang-v0.0.60"
-    debian = "${VEGITO_DOCKER_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-project-golang-docker-v0.0.60"
+    go     = "go"
+    debian = "debian"
+  }
+  contexts = {
+    go     = "docker-image://${VEGITO_DOCKER_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-golang-v0.0.60"
+    debian = "docker-image://${VEGITO_DOCKER_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-project-golang-docker-v0.0.60"
   }
 }
 
@@ -148,11 +153,13 @@ group "vegito-docker-ssh-bridge-server-nodejs-ci" {
 }
 
 target "vegito-docker-ssh-bridge-server-nodejs-base" {
-  context    = "${VEGITO_SSH_BRIDGE_DIR}/server"
-  dockerfile = "Dockerfile.nodejs"
+  # Same Dockerfile and Go builder as the historical variant.
+  inherits = ["vegito-docker-ssh-bridge-server-base"]
   args = {
-    go     = "${VEGITO_DOCKER_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-golang-${VEGITO_DOCKER_PUBLIC_IMAGES_VERSION}"
-    debian = "${VEGITO_DOCKER_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-project-nodejs-docker-${VEGITO_DOCKER_PUBLIC_IMAGES_VERSION}"
+    expose_node_bin = "true"
+  }
+  contexts = {
+    debian = "docker-image://${VEGITO_DOCKER_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-project-nodejs-docker-${VEGITO_DOCKER_PUBLIC_IMAGES_VERSION}"
   }
 }
 
