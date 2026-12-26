@@ -53,11 +53,17 @@ variable "platforms" {
 }
 
 group "vegito-release" {
-  targets = ["vegito-docker-ssh-bridge-server"]
+  targets = [
+    "vegito-docker-ssh-bridge-server",
+    "vegito-docker-ssh-bridge-server-nodejs",
+  ]
 }
 
 group "vegito-release-ci" {
-  targets = ["vegito-docker-ssh-bridge-server-ci"]
+  targets = [
+    "vegito-docker-ssh-bridge-server-ci",
+    "vegito-docker-ssh-bridge-server-nodejs-ci",
+  ]
 }
 
 group "vegito-docker-ssh-bridge-server-ci" {
@@ -71,8 +77,8 @@ target "vegito-docker-ssh-bridge-server-base" {
   context    = "${VEGITO_SSH_BRIDGE_DIR}/server"
   dockerfile = "Dockerfile"
   args = {
-    go     = "${VEGITO_DOCKER_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-golang-${VEGITO_DOCKER_PUBLIC_IMAGES_VERSION}"
-    debian = "${VEGITO_DOCKER_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-project-nodejs-docker-${VEGITO_DOCKER_PUBLIC_IMAGES_VERSION}"
+    go     = "${VEGITO_DOCKER_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-golang-v0.0.60"
+    debian = "${VEGITO_DOCKER_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-project-golang-docker-v0.0.60"
   }
 }
 
