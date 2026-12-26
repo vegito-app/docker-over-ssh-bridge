@@ -334,15 +334,23 @@ release metadata, and finalize the GitHub release. The self-hosted runner needs
 the same Docker helpers and registry credentials as the Android and AI Nestor
 projects.
 
-The Bake release group is `vegito-release-ci`. Its server image produces:
+The Bake release group is `vegito-release-ci` and produces two variants from
+the **same** `server/Dockerfile`. Bake selects the parent images using named
+contexts `go` and `debian`, with `ARG go=go` and `ARG debian=debian`
+resolved by the shared target. Direct standalone `docker build` still uses
+the historical default image arguments.
 
-- `registry-public.vegito.app/vegito-app/vegito-docker-over-ssh-bridge:server-<VERSION>`
-- `registry-public.vegito.app/vegito-app/vegito-docker-over-ssh-bridge:server-latest`
+| Variant | Debian parent image | Published tags |
+|---|---|---|
+| Golang | `trixie-debian-project-golang-docker-v0.0.60` | `server-<VERSION>`, `server-latest` |
+| Node.js | `trixie-debian-project-nodejs-docker-v0.0.62` | `server-nodejs-<VERSION>`, `server-nodejs-latest` |
 
-The base images are pinned to DockerSphere `v0.0.62`:
-`trixie-debian-golang` and `trixie-debian-project-nodejs-docker`.
-Node.js is available via `/usr/local/bin/node` for non-interactive SSH
-sessions (needed by T3 Code device hosts).
+Both variants keep the historical Go builder context
+`trixie-debian-golang-v0.0.60`. They use independent cache references.
+The Node.js variant additionally sets `expose_node_bin=true`, which exposes
+`node`, `npm`, and `npx` through `/usr/local/bin` to non-interactive SSH
+sessions (needed by T3 Code device hosts). The Golang variant retains the
+same dependencies without that extra setup.
 
 Inspect the release graph without building or pushing:
 
