@@ -1,5 +1,5 @@
-ARG go=registry-public.vegito.app/vegito-app/vegito-docker:trixie-debian-golang-v0.0.60
-ARG debian=registry-public.vegito.app/vegito-app/vegito-docker:trixie-debian-project-golang-docker-v0.0.60
+ARG go=registry-public.vegito.app/vegito-app/vegito-docker:trixie-debian-golang-v0.0.62
+ARG debian=registry-public.vegito.app/vegito-app/vegito-docker:trixie-debian-project-nodejs-docker-v0.0.62
 
 FROM ${go} AS go-build
 ARG debian_version=trixie
@@ -22,6 +22,16 @@ FROM ${debian}
 ARG TARGETPLATFORM
 
 USER root
+
+# SSH non-interactive sessions do not inherit the NVM-modified shell PATH.
+# Expose the Node.js binary from the project base image on the system PATH.
+RUN set -eu; \
+    for bin in node npm npx; do \
+      source_path="$(command -v "$bin")"; \
+      test -x "$source_path"; \
+      ln -sf "$source_path" "/usr/local/bin/$bin"; \
+    done; \
+    /usr/local/bin/node --version
 ARG debian_version=trixie
 
 RUN --mount=type=cache,id=vegito-debian-${debian_version}-${TARGETPLATFORM}-apt-cache,target=/var/cache/apt,sharing=locked \
