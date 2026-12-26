@@ -120,6 +120,8 @@ generate_ssh_env() {
         echo "USE_REGISTRY_CACHE=${USE_REGISTRY_CACHE:-}"
 
         echo "VAULT_ADDR=${VAULT_ADDR:-}"
+        # CDI provisionning not available from inside a container
+        echo "NESTOR_CDI_PROVISION=false"
     } > "${ssh_env}"
 
     chown ${NON_ROOT_USER}:${NON_ROOT_USER} "${ssh_env}"
