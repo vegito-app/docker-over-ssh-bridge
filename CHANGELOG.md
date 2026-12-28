@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.4](https://github.com/vegito-app/docker-over-ssh-bridge/compare/v0.0.3...v0.0.4) (2026-12-28)
+
+
+### Features
+
+* **docker-compose:** ajouter le fichier .env pour le service ssh-server et réorganiser les variables d'environnement ([7acd3eb](https://github.com/vegito-app/docker-over-ssh-bridge/commit/7acd3ebe2bc46ec1d513fdd623c94931030937b7))
+* **install:** ajouter des variables d'environnement pour la configuration Docker dans generate_ssh_env ([d836fca](https://github.com/vegito-app/docker-over-ssh-bridge/commit/d836fca1403ef6b7613e0a66924ecf3ac0b4db1f))
+* **makefile:** ajouter LOCAL_DOTENV_FILE à la cible server-up et corriger la dépendance dans local.mk ([03e7f7d](https://github.com/vegito-app/docker-over-ssh-bridge/commit/03e7f7dbcd734a1018954e88d6f357201da4fb6a))
+* **version:** mettre à jour le nom du projet par défaut dans dotenv.sh et ajouter une variable IMAGE dans le Makefile ([b5bfdcd](https://github.com/vegito-app/docker-over-ssh-bridge/commit/b5bfdcd840d80504b1ec75a498bccf779b7eedf6))
+
 ### [0.0.3](https://github.com/vegito-app/docker-over-ssh-bridge/compare/v0.0.2...v0.0.3) (2026-12-28)
 
 
