@@ -83,8 +83,9 @@ generate_ssh_env() {
         echo "DOCKER_GID=${DOCKER_GID:-}"
         echo "KVM_GID=${KVM_GID:-}"
         echo "RENDER_GID=${RENDER_GID:-}"
-        echo "VEGITO_DOCKER_SOCKET=${VEGITO_DOCKER_SOCKET:-}"
         echo "VIDEO_GID=${VIDEO_GID:-}"
+        
+        echo "VEGITO_DOCKER_SOCKET=${VEGITO_DOCKER_SOCKET:-}"
 
         echo "VEGITO_DOCKER_HARDWARE_PROFILE=${VEGITO_DOCKER_HARDWARE_PROFILE:-auto}"
         echo "VEGITO_DOCKER_SOCKET_PROFILE=${VEGITO_DOCKER_SOCKET_PROFILE:-auto}"
@@ -127,11 +128,6 @@ generate_ssh_env() {
         echo "NESTOR_CDI_PROVISION=false"
         echo "NESTOR_GPU_MODE=${NESTOR_GPU_MODE:-}"
         echo "NESTOR_SSH_BRIDGE=${NESTOR_SSH_BRIDGE:-}"
-
-        echo "NESTOR_CONTAINER_INSTALL=${NESTOR_CONTAINER_INSTALL:-}"
-        echo "NESTOR_DESKTOP_STATE=${NESTOR_DESKTOP_STATE:-}"
-        echo "NESTOR_DESKTOP_PACKAGES=${NESTOR_DESKTOP_PACKAGES:-}"
-        echo "NESTOR_KVM=${NESTOR_KVM:-}"
 
    } > "${ssh_env}"
 

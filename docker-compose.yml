@@ -18,11 +18,12 @@ services:
       - ${VEGITO_SSH_BRIDGE_PORT:-22022}:22
       # - ${VEGITO_DOCKER_BRIDGE_PORT:-23750}:2375
     container_name: ssh-server
+    env_file:
+      - .env
     environment:
 
       CONTAINER_CACHE: ${PWD}/.containers/docker-ssh-bridge
       ENABLE_LOCAL_CACHE:
-      KVM_GID:
       LOCAL_ANDROID_GPU_MODE:
       NVIDIA_DRIVER_CAPABILITIES:
       NVIDIA_VISIBLE_DEVICES:
@@ -30,6 +31,11 @@ services:
       NESTOR_GPU_MODE:
       SSH_PUBLIC_KEY: /home/debian/.ssh/authorized_keys
       USE_REGISTRY_CACHE:
+
+      NESTOR_DESKTOP_STATE:
+      NESTOR_KVM:
+      NESTOR_DESKTOP_PACKAGES:
+      NVM_CD_FLAGS:
 
       VEGITO_DNS_SERVER:
       VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT:
