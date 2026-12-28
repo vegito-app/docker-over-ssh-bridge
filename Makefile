@@ -7,7 +7,7 @@ LOCAL_DOCKER_COMPOSE ?= docker compose
 server-upgrade: build server-down server-up
 .PHONY: server-upgrade
 
-server-up: $(SSH_PUBLIC_KEY)
+server-up: $(SSH_PUBLIC_KEY) $(LOCAL_DOTENV_FILE)
 	@echo Launching ssh server
 	@-$(LOCAL_DOCKER_COMPOSE) rm -f -s server
 	@$(LOCAL_DOCKER_COMPOSE) up -d server
