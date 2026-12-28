@@ -26,6 +26,8 @@ services:
       LOCAL_ANDROID_GPU_MODE:
       NVIDIA_DRIVER_CAPABILITIES:
       NVIDIA_VISIBLE_DEVICES:
+      NESTOR_SSH_BRIDGE:
+      NESTOR_GPU_MODE:
       SSH_PUBLIC_KEY: /home/debian/.ssh/authorized_keys
       USE_REGISTRY_CACHE:
 

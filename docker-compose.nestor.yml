@@ -10,7 +10,6 @@ services:
       - NESTOR_DESKTOP_STATE=${NESTOR_DESKTOP_STATE:-true}
       - NESTOR_KVM=${NESTOR_KVM:-true}
       - NESTOR_GPU_MODE=${NESTOR_GPU_MODE:-cdi-dind}
-      - NESTOR_SSH_BRIDGE=${NESTOR_SSH_BRIDGE:-true}
     user: "0:0" # UID 0 maps to nestor on the rootless daemon.
     init: true
     restart: "on-failure:3"
