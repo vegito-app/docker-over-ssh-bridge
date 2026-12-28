@@ -7,15 +7,17 @@ permissions:
 on:
   push:
     branches: [main]
-
+env:
+  VEGITO_DOCKER_OVER_SSH_BRIDGE_IMAGE: "${{ vars.VEGITO_DOCKER_PUBLIC_REPOSITORY }}/${{ vars.VEGITO_PROJECT_NAME }}"
 jobs:
   version-changelog:
-    uses: vegito-app/local/.github/workflows/version-changelog.yml@v1.45.0
+    uses: vegito-app/local/.github/workflows/version-changelog.yml@v1.46.1
     secrets: inherit
+  
 
   version-metadata:
     needs: version-changelog
-    uses: vegito-app/local/.github/workflows/version-metadata.yml@v1.45.0
+    uses: vegito-app/local/.github/workflows/version-metadata.yml@v1.46.1
     with:
       changelog: ${{ needs.version-changelog.outputs.changelog }}
       env_bucket_map: |
@@ -27,7 +29,7 @@ jobs:
   build:
     name: Build SSH Bridge Image
     needs: version-changelog
-    uses: vegito-app/local/.github/workflows/build-images.yml@v1.45.0
+    uses: vegito-app/local/.github/workflows/build-images.yml@v1.46.1
     with:
       env_bucket_map: |
         dev: vegito-app-dev-github-actions-ci-artifacts
@@ -38,10 +40,30 @@ jobs:
       version: ${{ needs.version-changelog.outputs.version }}
     secrets: inherit
 
+  trivy:
+    name: Security Scan (Trivy)
+    needs: [version-changelog, build]
+    strategy:
+      matrix:
+        images: 
+          - "${VEGITO_DOCKER_OVER_SSH_BRIDGE_IMAGE}:server"
+          - "${VEGITO_DOCKER_OVER_SSH_BRIDGE_IMAGE}:server-nodejs"
+    uses: vegito-app/local/.github/workflows/trivy-scan-image-ref.yml@v1.46.1
+    with:
+      env_bucket_map: |
+        dev: vegito-app-dev-github-actions-ci-artifacts
+      environment: dev
+      exit-code: "1"
+      image_name: ${{ matrix.image }}-${{ needs.version-changelog.outputs.version }}
+      project: "${{ vars.VEGITO_PROJECT_NAME }}"
+      severity: CRITICAL,HIGH
+      version: ${{ needs.version-changelog.outputs.version }}
+    secrets: inherit
+
   release:
     name: Create Consolidated Release Notes
-    needs: [version-metadata, version-changelog, build]
-    uses: vegito-app/local/.github/workflows/application-release-metadata.yml@v1.45.0
+    needs: [version-metadata, version-changelog, build, trivy]
+    uses: vegito-app/local/.github/workflows/application-release-metadata.yml@v1.46.1
     with:
       changelog: ${{ needs.version-changelog.outputs.changelog }}
       env_bucket_map: |
@@ -53,7 +75,7 @@ jobs:
   finalize:
     name: Finalize Release
     needs: [release, version-changelog]
-    uses: vegito-app/local/.github/workflows/version-finalize.yml@v1.45.0
+    uses: vegito-app/local/.github/workflows/version-finalize.yml@v1.46.1
     with:
       changelog: ${{ needs.version-changelog.outputs.changelog }}
       commit_sha: ${{ needs.version-changelog.outputs.commit_sha }}
