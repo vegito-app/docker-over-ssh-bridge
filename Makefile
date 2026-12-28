@@ -105,8 +105,8 @@ docker-buildx-setup: vegito-docker-buildx-setup
 docker-tags-md-ci: vegito-docker-buildx-tags-list-ci-md
 
 .PHONY: dotenv
-dotenv:
-	@echo "ℹ️ SSH Bridge uses runner environment variables; no .env generation required"
+dotenv: local-dotenv
+# 	@echo "ℹ️ SSH Bridge uses runner environment variables; no .env generation required"
 
 -include local.mk
 -include trivy.mk
