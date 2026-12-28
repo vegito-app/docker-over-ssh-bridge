@@ -1,5 +1,7 @@
 REPOSITORY ?= dbndev
 
+IMAGE ?= $(REPOSITORY)/ssh-bridge
+
 LOCAL_DOCKER_COMPOSE ?= docker compose
 
 server-upgrade: build server-down server-up

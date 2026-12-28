@@ -7,7 +7,7 @@ set -euo pipefail
 
 trap "echo Exited with code $?." EXIT
 
-projectName=${VEGITO_PROJECT_NAME:-vegito-local}
+projectName=${VEGITO_PROJECT_NAME:-vegito-docker-ssh-bridge}
 projectUser=${VEGITO_PROJECT_USER:-local-developer-id}
 localDockerComposeProjectName=${VEGITO_COMPOSE_PROJECT_NAME:-$projectName-$projectUser}
 
