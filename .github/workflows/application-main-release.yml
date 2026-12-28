@@ -7,8 +7,6 @@ permissions:
 on:
   push:
     branches: [main]
-env:
-  VEGITO_DOCKER_OVER_SSH_BRIDGE_IMAGE: "${{ vars.VEGITO_DOCKER_PUBLIC_REPOSITORY }}/${{ vars.VEGITO_PROJECT_NAME }}"
 jobs:
   version-changelog:
     uses: vegito-app/local/.github/workflows/version-changelog.yml@v1.46.1
@@ -45,16 +43,16 @@ jobs:
     needs: [version-changelog, build]
     strategy:
       matrix:
-        images: 
-          - "${VEGITO_DOCKER_OVER_SSH_BRIDGE_IMAGE}:server"
-          - "${VEGITO_DOCKER_OVER_SSH_BRIDGE_IMAGE}:server-nodejs"
+        tags: 
+          - server
+          - server-nodejs
     uses: vegito-app/local/.github/workflows/trivy-scan-image-ref.yml@v1.46.1
     with:
       env_bucket_map: |
         dev: vegito-app-dev-github-actions-ci-artifacts
       environment: dev
       exit-code: "1"
-      image_name: ${{ matrix.image }}-${{ needs.version-changelog.outputs.version }}
+      image_name: ${{ vars.VEGITO_DOCKER_PUBLIC_REPOSITORY }}/${{ vars.VEGITO_PROJECT_NAME }}:${{ matrix.tags }}-${{ needs.version-changelog.outputs.version }}
       project: "${{ vars.VEGITO_PROJECT_NAME }}"
       severity: CRITICAL,HIGH
       version: ${{ needs.version-changelog.outputs.version }}

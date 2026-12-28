@@ -58,9 +58,22 @@ services:
 
     dns:
       - ${VEGITO_DNS_SERVER}
+  trivy:
+    tty: true
+    image: ${LOCAL_TRIVY_IMAGE_VERSION:-${LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME:-${VEGITO_DOCKER_PUBLIC_REPOSITORY:-docker.io/vegitoapp}/vegito-local}:trivy-${VERSION:-latest}}
+    env_file:
+      - .env
+    environment:
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-vegito-docker-over-ssh-bridge}
+      LOCAL_WORKSPACE: ${PWD}
+      LOCAL_TRIVY_CONTAINER_INSTALL: ${LOCAL_TRIVY_CONTAINER_INSTALL:-true}
+      LOCAL_TRIVY_CONTAINER_CACHE: ${LOCAL_TRIVY_CONTAINER_CACHE:-${PWD}/.containers/trivy}
+    volumes:
+      - ${PWD}:${PWD}:cached
+      - ${VEGITO_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
+    working_dir: ${PWD}
+
 volumes:
-  # ssh-config:
-  #   driver: local
   vscode:
     external: true
     name: vscode
