@@ -80,7 +80,15 @@ generate_ssh_env() {
     "${SSH_PERSIST_DIR}"
 
     {
+        echo "DOCKER_GID=${DOCKER_GID:-}"
         echo "KVM_GID=${KVM_GID:-}"
+        echo "RENDER_GID=${RENDER_GID:-}"
+        echo "VEGITO_DOCKER_SOCKET=${VEGITO_DOCKER_SOCKET:-}"
+        echo "VIDEO_GID=${VIDEO_GID:-}"
+
+        echo "VEGITO_DOCKER_HARDWARE_PROFILE=${VEGITO_DOCKER_HARDWARE_PROFILE:-auto}"
+        echo "VEGITO_DOCKER_SOCKET_PROFILE=${VEGITO_DOCKER_SOCKET_PROFILE:-auto}"
+
         echo "USE_REGISTRY_CACHE=${USE_REGISTRY_CACHE:-}"
         echo "VAULT_ADDR=${VAULT_ADDR:-}"
         echo "LOCAL_ANDROID_GPU_MODE=${LOCAL_ANDROID_GPU_MODE:-}"
@@ -124,6 +132,7 @@ generate_ssh_env() {
         echo "NESTOR_DESKTOP_STATE=${NESTOR_DESKTOP_STATE:-}"
         echo "NESTOR_DESKTOP_PACKAGES=${NESTOR_DESKTOP_PACKAGES:-}"
         echo "NESTOR_KVM=${NESTOR_KVM:-}"
+
    } > "${ssh_env}"
 
     chown ${NON_ROOT_USER}:${NON_ROOT_USER} "${ssh_env}"
