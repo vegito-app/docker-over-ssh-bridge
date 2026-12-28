@@ -16,7 +16,7 @@ services:
     working_dir: ${PWD}
     ports:
       - ${VEGITO_SSH_BRIDGE_PORT:-22022}:22
-      - ${VEGITO_DOCKER_BRIDGE_PORT:-23750}:2375
+      # - ${VEGITO_DOCKER_BRIDGE_PORT:-23750}:2375
     container_name: ssh-server
     environment:
 
@@ -28,7 +28,7 @@ services:
       NVIDIA_VISIBLE_DEVICES:
       SSH_PUBLIC_KEY: /home/debian/.ssh/authorized_keys
       USE_REGISTRY_CACHE:
-      NESTOR_GPU_MODE:
+
       VEGITO_DNS_SERVER:
       VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT:
       VEGITO_DOCKER_BUILDX_ARM_BUILDER_HOST:
@@ -53,6 +53,7 @@ services:
       VSCODE_SERVER_ARCH:
       VSCODE_SERVER_COMMIT: ${VSCODE_SERVER_COMMIT:-93cfdd489c3b228840d0f86ec77c3636277c93ea}
       WORKING_DIR: ${PWD}
+
     dns:
       - ${VEGITO_DNS_SERVER}
 volumes:

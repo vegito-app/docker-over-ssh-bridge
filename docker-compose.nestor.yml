@@ -4,7 +4,13 @@ services:
     image: ${NESTOR_BRIDGE_IMAGE:-dbndev/ssh-bridge}
     environment:
       # CDI provisionning not available from inside a container
-      - NESTOR_CDI_PROVISION=false
+      - NESTOR_CDI_PROVISION=${NESTOR_CDI_PROVISION:-false}
+      - NESTOR_CONTAINER_INSTALL=${NESTOR_CONTAINER_INSTALL:-true}
+      - NESTOR_DESKTOP_PACKAGES=${NESTOR_DESKTOP_PACKAGES:-true}
+      - NESTOR_DESKTOP_STATE=${NESTOR_DESKTOP_STATE:-true}
+      - NESTOR_KVM=${NESTOR_KVM:-true}
+      - NESTOR_GPU_MODE=${NESTOR_GPU_MODE:-cdi-dind}
+      - NESTOR_SSH_BRIDGE=${NESTOR_SSH_BRIDGE:-true}
     user: "0:0" # UID 0 maps to nestor on the rootless daemon.
     init: true
     restart: "on-failure:3"
