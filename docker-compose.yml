@@ -60,7 +60,7 @@ services:
       - ${VEGITO_DNS_SERVER}
   trivy:
     tty: true
-    image: ${LOCAL_TRIVY_IMAGE_VERSION:-${LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME:-${VEGITO_DOCKER_PUBLIC_REPOSITORY:-docker.io/vegitoapp}/vegito-local}:trivy-${VERSION:-latest}}
+    image: ${LOCAL_TRIVY_IMAGE_VERSION:-${VEGITO_DOCKER_PUBLIC_REPOSITORY:-docker.io/vegitoapp}/vegito-local:trivy-v1.46.1}
     env_file:
       - .env
     environment:
