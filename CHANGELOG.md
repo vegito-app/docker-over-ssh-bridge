@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.3](https://github.com/vegito-app/docker-over-ssh-bridge/compare/v0.0.2...v0.0.3) (2026-12-28)
+
+
+### Features
+
+* **dotenv:** ajouter un script dotenv.sh pour la génération de fichiers .env et un Makefile local.mk pour le développement local ([a189c86](https://github.com/vegito-app/docker-over-ssh-bridge/commit/a189c865aa7fbe30ea1ac78fcd7b00d4d18d7d94))
+* **dotenv:** modifier le script dotenv.sh pour le rendre exécutable et mettre à jour la cible dotenv dans le Makefile ([76bb307](https://github.com/vegito-app/docker-over-ssh-bridge/commit/76bb30792b72038d28b4a15e0db79f08fbeed0eb))
+* **gitignore:** ajouter .env* à la liste des fichiers ignorés ([d94db25](https://github.com/vegito-app/docker-over-ssh-bridge/commit/d94db255d2b98ca0779cb02e7897c1779e2b5292))
+* **nestor:** ajouter la variable d'environnement NESTOR_SSH_BRIDGE dans les fichiers docker-compose ([4b2a8b7](https://github.com/vegito-app/docker-over-ssh-bridge/commit/4b2a8b7987d6b48f99022e83a641bd01f1c52f66))
+* **trivy:** ajouter un fichier trivy.mk pour la gestion des scans d'images et mise à jour du docker-compose ([aa35ec2](https://github.com/vegito-app/docker-over-ssh-bridge/commit/aa35ec20deaad62a7d9f9a6c28e3e62f8d31a37a))
+
 ### [0.0.2](https://github.com/vegito-app/docker-over-ssh-bridge/compare/v0.0.1...v0.0.2) (2026-12-28)
 
 ### [0.0.1](https://github.com/vegito-app/docker-over-ssh-bridge/compare/v0.0.0...v0.0.1) (2026-12-26)
